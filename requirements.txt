@@ -11,3 +11,4 @@ uvicorn
 python-dotenv
 pydantic
 pypdf
+langchain-google-genai

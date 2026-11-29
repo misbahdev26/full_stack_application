@@ -2,20 +2,21 @@ from dotenv import load_dotenv
 from langchain_groq import ChatGroq
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
-from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_google_genai import GoogleGenerativeAIEmbeddings
 from langchain_pinecone import PineconeVectorStore
 from langchain_community.tools.tavily_search import TavilySearchResults
 from langchain_core.runnables import RunnableParallel, RunnableLambda
 from pydantic import BaseModel
-from fastapi import FastAPI , HTTPException
+from fastapi import FastAPI , HTTPException             
 
 load_dotenv()
 
-embedding_name=HuggingFaceEmbeddings()
+
+embedding_name=GoogleGenerativeAIEmbeddings(model="gemini-embedding-2-preview")
 
 vectore_store=PineconeVectorStore(
     embedding=embedding_name,
-    index_name="rag-pdf"
+    index_name="pdf-file-docker"
 )
 
 retiver=vectore_store.as_retriever(
@@ -93,8 +94,9 @@ def home():
     return {"Api: is working very well" }
 
 @app.post("/rag")
+
 def route(data:Question):
-    if not data.short.strip() or data.detail.strip():
+    if not data.short.strip() or not data.detail.strip():
        raise HTTPException(
            status_code=404,
            detail="both Question are required"

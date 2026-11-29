@@ -7,7 +7,6 @@ from rich import print
 load_dotenv()
 
 @tool   # decorator 
-
 def home(text:str)->int:
      """count the number of character in a given text
      """

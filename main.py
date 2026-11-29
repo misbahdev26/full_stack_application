@@ -1,4 +1,4 @@
-from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_google_genai import GoogleGenerativeAIEmbeddings
 from dotenv import load_dotenv
 from langchain_core.prompts import ChatPromptTemplate
 import os
@@ -10,13 +10,13 @@ from langchain_community.document_loaders import PyPDFLoader
 
 load_dotenv()
 
-index="rag-pdf"
+index="pdf-file-google"
 
 directory=Pinecone(api_key=os.getenv("PINECONE_API_KEY"))
 
 directory.create_index(
     name= index,
-    dimension= 768,
+    dimension= 3072,
     metric="cosine",
     spec=ServerlessSpec(cloud="aws",region="us-east-1")
 )    
@@ -35,7 +35,7 @@ splitting= RecursiveCharacterTextSplitter(
 chunks= splitting.split_documents(docs)
 
 
-embedding_model= HuggingFaceEmbeddings(model_name="sentence-transformers/all-mpnet-base-v2")
+embedding_model= GoogleGenerativeAIEmbeddings(model="gemini-embedding-2-preview",output_dimensionality=768)
 
 vectore_store= PineconeVectorStore.from_documents(
     index_name= index,
